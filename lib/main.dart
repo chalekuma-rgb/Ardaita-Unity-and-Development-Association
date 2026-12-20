@@ -1,14 +1,23 @@
 import 'dart:async';
+import 'dart:html' as html;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'form_validators.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(
+    url: 'https://ukgrkpslqgggnuvfqzbb.supabase.co',
+    publishableKey: 'sb_publishable_AxBmE12nVkp02XFZqkiRuw_KsQTnh9D',
+  );
   runApp(const MyTrendingWebApp());
 }
+
+final supabase = Supabase.instance.client;
 
 class MyTrendingWebApp extends StatelessWidget {
   const MyTrendingWebApp({super.key});
@@ -20,34 +29,46 @@ class MyTrendingWebApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,
+        fontFamily: 'Segoe UI',
         colorScheme: ColorScheme.fromSeed(
-          seedColor: Colors.green,
-          primary: const Color(0xFF2E7D32), // Dark Green
-          surface: const Color(0xFFFFFFF0), // Ivory White
+          seedColor: const Color(0xFF2E7D32),
+          primary: const Color(0xFF2E7D32),
+          secondary: const Color(0xFF1B5E20),
+          surface: const Color(0xFFFCF7EE),
         ),
-        scaffoldBackgroundColor: const Color(0xFFFFFFF0),
+        scaffoldBackgroundColor: const Color(0xFFFCF7EE),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF2E7D32),
           foregroundColor: Colors.white,
           elevation: 2,
+          titleSpacing: 20,
+          toolbarHeight: 74,
         ),
         textTheme: const TextTheme(
           displayLarge: TextStyle(
             color: Color(0xFF2E7D32),
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
             fontSize: 48,
+            letterSpacing: -0.8,
           ),
           displayMedium: TextStyle(
             color: Color(0xFF2E7D32),
-            fontWeight: FontWeight.bold,
+            fontWeight: FontWeight.w800,
             fontSize: 32,
+            letterSpacing: -0.6,
           ),
           titleLarge: TextStyle(
             color: Color(0xFF2E7D32),
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.2,
           ),
-          bodyLarge: TextStyle(fontSize: 18, height: 1.6),
+          bodyLarge: TextStyle(
+            fontSize: 18,
+            height: 1.58,
+            color: Color(0xFF1F2A1F),
+          ),
         ),
+        dividerColor: Colors.green.shade200,
       ),
       home: const MainLayout(),
     );
@@ -78,9 +99,21 @@ class _HoverableFloatingMenuState extends State<HoverableFloatingMenu> {
       onEnter: (_) => setState(() => _isHovering = true),
       onExit: (_) => setState(() => _isHovering = false),
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOut,
-        transform: Matrix4.translationValues(0, _isHovering ? -3 : 0, 0),
+        duration: const Duration(milliseconds: 170),
+        curve: Curves.easeOutCubic,
+        transform: Matrix4.translationValues(0, _isHovering ? -2 : 0, 0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          boxShadow: _isHovering
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ]
+              : null,
+        ),
         child: widget.child,
       ),
     );
@@ -242,16 +275,19 @@ class _HoverDropdownMenuState extends State<HoverDropdownMenu> {
           if (!_isOpen) _open();
         },
         onExit: (_) => _scheduleClose(),
-        child: InkWell(
-          onTap: () {
-            if (_isOpen) {
-              _close();
-            } else {
-              _open();
-            }
-          },
-          borderRadius: BorderRadius.circular(8),
-          child: trigger,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: InkWell(
+            onTap: () {
+              if (_isOpen) {
+                _close();
+              } else {
+                _open();
+              }
+            },
+            borderRadius: BorderRadius.circular(8),
+            child: trigger,
+          ),
         ),
       ),
     );
@@ -259,6 +295,7 @@ class _HoverDropdownMenuState extends State<HoverDropdownMenu> {
 }
 
 class _MainLayoutState extends State<MainLayout> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   int _selectedIndex = 0;
   int? _aboutUsSubTab;
   int? _resourcesSubTab;
@@ -282,43 +319,99 @@ class _MainLayoutState extends State<MainLayout> {
     const DonatePage(),
   ];
 
+  List<Widget> _buildDesktopActions() => [
+    _buildTopMenuItem(0, 'Home'),
+    _buildAboutUsMenu(),
+    _buildResourcesMenu(),
+    _buildVolunteerMenu(),
+    _buildTopMenuItem(4, 'Contact Us'),
+    _buildTopMenuItem(5, 'Donate'),
+    const SizedBox(width: 20),
+  ];
+
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.of(context).size.width < 980;
+
     return Scaffold(
+      key: _scaffoldKey,
       appBar: AppBar(
-        title: Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(50),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: isCompact ? 42 : 50,
+              height: isCompact ? 42 : 50,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(50),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/New_Logo.jpg',
+                  width: isCompact ? 42 : 50,
+                  height: isCompact ? 42 : 50,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            if (!isCompact) ...[
+              const SizedBox(width: 12),
+              const Text(
+                'Ardaita and Surrounding Charity Association',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                ),
               ),
             ],
-          ),
-          child: ClipOval(
-            child: Image.asset(
-              'assets/New_Logo.jpg',
-              width: 50,
-              height: 50,
-              fit: BoxFit.cover,
-            ),
-          ),
+          ],
         ),
-        actions: [
-          _buildTopMenuItem(0, 'Home'),
-          _buildAboutUsMenu(),
-          _buildResourcesMenu(),
-          _buildVolunteerMenu(),
-          _buildTopMenuItem(4, 'Contact Us'),
-          _buildTopMenuItem(5, 'Donate'),
-          const SizedBox(width: 20),
-        ],
+        automaticallyImplyLeading: false,
+        actions: isCompact
+            ? [
+                IconButton(
+                  icon: const Icon(Icons.menu_rounded),
+                  onPressed: () => _scaffoldKey.currentState?.openEndDrawer(),
+                  tooltip: 'Open navigation menu',
+                ),
+                const SizedBox(width: 8),
+              ]
+            : _buildDesktopActions(),
       ),
+      drawer: isCompact
+          ? Drawer(
+              child: SafeArea(
+                child: ListView(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  children: [
+                    _buildDrawerItem('Home', 0),
+                    _buildDrawerItem('About Us', 1, subTab: 0),
+                    _buildDrawerItem('Resources', 2, subTab: 0),
+                    _buildDrawerItem('Volunteer', 3, subTab: 0),
+                    ListTile(
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: const Text('Membership Verification'),
+                      onTap: () {
+                        Navigator.of(context).pop();
+                        _openMembershipVerificationForm();
+                      },
+                    ),
+                    _buildDrawerItem('Contact Us', 4),
+                    _buildDrawerItem('Donate', 5),
+                  ],
+                ),
+              ),
+            )
+          : null,
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 400),
         transitionBuilder: (Widget child, Animation<double> animation) {
@@ -326,6 +419,29 @@ class _MainLayoutState extends State<MainLayout> {
         },
         child: _pages[_selectedIndex],
       ),
+    );
+  }
+
+  Widget _buildDrawerItem(String label, int index, {int? subTab}) {
+    final isSelected = _selectedIndex == index;
+    return ListTile(
+      title: Text(
+        label,
+        style: TextStyle(
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+          color: isSelected ? const Color(0xFF2E7D32) : Colors.black87,
+        ),
+      ),
+      selected: isSelected,
+      onTap: () {
+        setState(() {
+          _selectedIndex = index;
+          if (index == 1) _aboutUsSubTab = subTab ?? 0;
+          if (index == 2) _resourcesSubTab = subTab ?? 0;
+          if (index == 3) _volunteerSubTab = subTab ?? 0;
+        });
+        Navigator.of(context).pop();
+      },
     );
   }
 
@@ -339,8 +455,10 @@ class _MainLayoutState extends State<MainLayout> {
           style: TextButton.styleFrom(
             foregroundColor: isSelected ? Colors.white : Colors.green.shade100,
             backgroundColor: isSelected
-                ? Colors.white.withOpacity(0.1)
+                ? Colors.white.withOpacity(0.12)
                 : Colors.transparent,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            minimumSize: const Size(0, 42),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
             ),
@@ -348,8 +466,9 @@ class _MainLayoutState extends State<MainLayout> {
           child: Text(
             label,
             style: TextStyle(
-              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               fontSize: 14,
+              letterSpacing: 0.12,
             ),
           ),
         ),
@@ -445,9 +564,26 @@ class _MainLayoutState extends State<MainLayout> {
               });
             },
           ),
+          HoverDropdownItem(
+            label: 'Membership Verification',
+            onPressed: _openMembershipVerificationForm,
+          ),
         ],
       ),
     );
+  }
+
+  Future<void> _openMembershipVerificationForm() async {
+    final formUri = Uri.base.resolve('asca_membership_verification_form.html');
+    final opened = await launchUrl(formUri, webOnlyWindowName: '_blank');
+
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to open the membership verification form.'),
+        ),
+      );
+    }
   }
 }
 
@@ -562,7 +698,7 @@ class _VolunteerWrapperState extends State<VolunteerWrapper> {
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset('assets/Home_Page.jpg', fit: BoxFit.cover),
+          child: Image.asset('assets/Home_page.jpg', fit: BoxFit.cover),
         ),
         Positioned.fill(
           child: Container(
@@ -661,17 +797,24 @@ class HomePage extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 56,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 54,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1.1,
+                            height: 1.1,
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 18),
                         const Text(
                           'Unity, Development, and Sustainable Growth for our Community',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.white, fontSize: 24),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w500,
+                            letterSpacing: 0.05,
+                          ),
                         ),
-                        const SizedBox(height: 40),
+                        const SizedBox(height: 36),
                         Wrap(
                           spacing: 20,
                           runSpacing: 20,
@@ -750,10 +893,10 @@ class HomePage extends StatelessWidget {
 
           // Features/Stats Summary
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 80, horizontal: 40),
+            padding: const EdgeInsets.symmetric(vertical: 70, horizontal: 40),
             child: Wrap(
-              spacing: 40,
-              runSpacing: 40,
+              spacing: 32,
+              runSpacing: 32,
               alignment: WrapAlignment.center,
               children: [
                 _buildStatItem(
@@ -979,7 +1122,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
     return Stack(
       children: [
         Positioned.fill(
-          child: Image.asset('assets/Home_Page.jpg', fit: BoxFit.cover),
+          child: Image.asset('assets/Home_page.jpg', fit: BoxFit.cover),
         ),
         Positioned.fill(
           child: Container(
@@ -2030,16 +2173,6 @@ class ResourcesPage extends StatelessWidget {
 
   static const List<Map<String, String>> _resources = [
     {
-      'name': 'Ardaita_Amharic.pdf',
-      'assetPath': 'assets/Ardaita_Amharic.pdf',
-      'description': 'Official community development document in Amharic',
-    },
-    {
-      'name': 'Ardaayita _ Afaan_Oromo.docx',
-      'assetPath': 'assets/Ardaayita _ Afaan_Oromo.docx',
-      'description': 'Community development document in Afaan Oromo',
-    },
-    {
       'name': 'Ardaita_English Vesrion.docx',
       'assetPath': 'assets/Ardaita_English Vesrion.docx',
       'description': 'Community development document in English',
@@ -2061,22 +2194,73 @@ class ResourcesPage extends StatelessWidget {
     },
     {
       'name': 'Members_Mapping_ and_Registration_Form_04Feb26.xlsx',
-      'assetPath': 'assets/Members_Mapping_ and_Registration_Form_04Feb26.xlsx',
+      'assetPath':
+          'assets/Members_Mapping_%20and_Registration_Form_04Feb26.xlsx',
       'description': 'Member mapping and registration spreadsheet',
     },
   ];
 
-  Future<void> _openResource(BuildContext context, String assetPath) async {
-    // Convert asset path to GitHub raw content URL
+  static Uri buildDownloadUri(String assetPath) {
     final fileName = assetPath.replaceFirst('assets/', '');
-    final githubUrl =
-        'https://github.com/chalekuma-rgb/Ardaita-Unity-and-Development-Association/raw/main/assets/$fileName';
-    final resourceUri = Uri.parse(githubUrl);
+    final encodedFileName = Uri.encodeComponent(fileName);
+    return Uri.base.resolve('assets/$encodedFileName');
+  }
+
+  static Uri buildViewerUri(String assetPath) {
+    final rawUri = buildDownloadUri(assetPath);
+    final fileName = rawUri.pathSegments.last.toLowerCase();
+
+    if (fileName.endsWith('.pdf')) {
+      return Uri.parse(
+        'https://docs.google.com/viewer?embedded=true&url=${Uri.encodeComponent(rawUri.toString())}',
+      );
+    }
+
+    if (fileName.endsWith('.doc') ||
+        fileName.endsWith('.docx') ||
+        fileName.endsWith('.xls') ||
+        fileName.endsWith('.xlsx')) {
+      return Uri.parse(
+        'https://view.officeapps.live.com/op/embed.aspx?src=${Uri.encodeComponent(rawUri.toString())}',
+      );
+    }
+
+    return rawUri;
+  }
+
+  Future<void> _openResource(BuildContext context, String assetPath) async {
+    final resourceUri = buildViewerUri(assetPath);
     final opened = await launchUrl(resourceUri, webOnlyWindowName: '_blank');
 
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to open the selected resource.')),
+      );
+    }
+  }
+
+  Future<void> _downloadResource(BuildContext context, String assetPath) async {
+    final downloadUri = buildDownloadUri(assetPath);
+    final fileName = assetPath.replaceFirst('assets/', '');
+
+    if (kIsWeb) {
+      final anchor = html.AnchorElement(href: downloadUri.toString())
+        ..target = '_blank'
+        ..rel = 'noopener'
+        ..setAttribute('download', fileName);
+      html.document.body?.children.add(anchor);
+      anchor.click();
+      anchor.remove();
+      return;
+    }
+
+    final opened = await launchUrl(downloadUri, webOnlyWindowName: '_blank');
+
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to download the selected resource.'),
+        ),
       );
     }
   }
@@ -2115,9 +2299,26 @@ class ResourcesPage extends StatelessWidget {
                     style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
                   subtitle: Text(resource['description']!),
-                  trailing: const Icon(
-                    Icons.download_rounded,
-                    color: Colors.green,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Open document',
+                        icon: const Icon(
+                          Icons.open_in_new_rounded,
+                          color: Colors.green,
+                        ),
+                        onPressed: () => _openResource(context, assetPath),
+                      ),
+                      IconButton(
+                        tooltip: 'Download document',
+                        icon: const Icon(
+                          Icons.download_rounded,
+                          color: Colors.green,
+                        ),
+                        onPressed: () => _downloadResource(context, assetPath),
+                      ),
+                    ],
                   ),
                   onTap: () => _openResource(context, assetPath),
                 );
@@ -2132,6 +2333,86 @@ class ResourcesPage extends StatelessWidget {
 
 class GalleryPage extends StatelessWidget {
   const GalleryPage({super.key});
+
+  void _openImageViewer(
+    BuildContext context,
+    String imagePath,
+    String imageName,
+  ) {
+    showDialog(
+      context: context,
+      builder: (_) {
+        final screenWidth = MediaQuery.of(context).size.width;
+        final screenHeight = MediaQuery.of(context).size.height;
+
+        return Dialog(
+          insetPadding: const EdgeInsets.all(16),
+          backgroundColor: Colors.black87,
+          child: SizedBox(
+            width: screenWidth * 0.9,
+            height: screenHeight * 0.82,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: Center(
+                      child: InteractiveViewer(
+                        minScale: 1,
+                        maxScale: 4,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            imagePath,
+                            fit: BoxFit.contain,
+                            width: double.infinity,
+                            height: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return SizedBox(
+                                width: double.infinity,
+                                height: double.infinity,
+                                child: const Center(
+                                  child: Icon(
+                                    Icons.broken_image_outlined,
+                                    color: Colors.white70,
+                                    size: 48,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                  child: Text(
+                    imageName,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2183,53 +2464,60 @@ class GalleryPage extends StatelessWidget {
               ),
               itemCount: images.length,
               itemBuilder: (context, index) {
-                return ClipRRect(
+                final imagePath = images[index]['path']!;
+                final imageName = images[index]['name']!;
+
+                return InkWell(
+                  onTap: () => _openImageViewer(context, imagePath, imageName),
                   borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    color: Colors.green.shade50,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Image.asset(
-                          images[index]['path']!,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Center(
-                              child: Icon(
-                                Icons.broken_image_outlined,
-                                size: 40,
-                                color: Colors.green.shade200,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      color: Colors.green.shade50,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.asset(
+                            imagePath,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Center(
+                                child: Icon(
+                                  Icons.broken_image_outlined,
+                                  size: 40,
+                                  color: Colors.green.shade200,
+                                ),
+                              );
+                            },
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            left: 0,
+                            right: 0,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: [
+                                    Colors.black.withOpacity(0.6),
+                                    Colors.transparent,
+                                  ],
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          left: 0,
-                          right: 0,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [
-                                  Colors.black.withOpacity(0.6),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
-                            padding: const EdgeInsets.all(16),
-                            child: Text(
-                              images[index]['name']!,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.bold,
+                              padding: const EdgeInsets.all(16),
+                              child: Text(
+                                imageName,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -2279,21 +2567,11 @@ class _ContactUsPageState extends State<ContactUsPage> {
     });
 
     try {
-      final mailtoUri = Uri(
-        scheme: 'mailto',
-        path: 'info@ardaitaunity.org',
-        queryParameters: {
-          'subject': 'Contact request from ${_nameController.text.trim()}',
-          'body':
-              'Name: ${_nameController.text.trim()}\n'
-              'Email: ${_emailController.text.trim()}\n\n'
-              '${_messageController.text.trim()}',
-        },
-      );
-      final opened = await launchUrl(mailtoUri);
-      if (!opened) {
-        throw StateError('Unable to open an email application.');
-      }
+      await supabase.from('contact_messages').insert({
+        'full_name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'message': _messageController.text.trim(),
+      });
 
       if (!mounted) {
         return;
@@ -2302,7 +2580,7 @@ class _ContactUsPageState extends State<ContactUsPage> {
       setState(() {
         _isSubmitting = false;
         _submissionSucceeded = true;
-        _feedbackMessage = 'Your email draft is ready to send.';
+        _feedbackMessage = 'Your message has been sent successfully.';
       });
 
       _formKey.currentState?.reset();
@@ -2669,23 +2947,12 @@ class _BecomeVolunteerPageState extends State<BecomeVolunteerPage> {
     });
 
     try {
-      final mailtoUri = Uri(
-        scheme: 'mailto',
-        path: 'info@ardaitaunity.org',
-        queryParameters: {
-          'subject':
-              'Volunteer application from ${_nameController.text.trim()}',
-          'body':
-              'Name: ${_nameController.text.trim()}\n'
-              'Email: ${_emailController.text.trim()}\n'
-              'Initiative: ${selectedInitiative!.trim()}\n\n'
-              'Motivation:\n${_motivationController.text.trim()}',
-        },
-      );
-      final opened = await launchUrl(mailtoUri);
-      if (!opened) {
-        throw StateError('Unable to open an email application.');
-      }
+      await supabase.from('volunteer_applications').insert({
+        'full_name': _nameController.text.trim(),
+        'email': _emailController.text.trim(),
+        'initiative': selectedInitiative!.trim(),
+        'motivation': _motivationController.text.trim(),
+      });
 
       if (!mounted) {
         return;
@@ -2694,7 +2961,8 @@ class _BecomeVolunteerPageState extends State<BecomeVolunteerPage> {
       setState(() {
         _isSubmitting = false;
         _submissionSucceeded = true;
-        _feedbackMessage = 'Your volunteer application draft is ready to send.';
+        _feedbackMessage =
+            'Your volunteer application has been submitted successfully.';
         selectedInitiative = null;
       });
 

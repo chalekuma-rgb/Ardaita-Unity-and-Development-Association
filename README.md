@@ -10,7 +10,7 @@ A Flutter web application for the Ardaita Unity and Development Association.
 
 | Tool | Minimum Version | Notes |
 |------|----------------|-------|
-| [Flutter SDK](https://docs.flutter.dev/get-started/install) | >= 3.18.0 | Includes the Dart SDK |
+| [Flutter SDK](https://docs.flutter.dev/get-started/install) | >= 3.41.2 | Includes the Dart SDK |
 | [Dart SDK](https://dart.dev/get-dart) | >= 3.11.0, < 4.0.0 | Bundled with Flutter |
 | A supported web browser | Any modern browser | Chrome recommended for development |
 
@@ -22,6 +22,8 @@ A Flutter web application for the Ardaita Unity and Development Association.
 |---------|---------|---------|
 | `flutter` | SDK | Core UI framework |
 | `cupertino_icons` | ^1.0.8 | iOS-style icons |
+| `url_launcher` | ^6.3.1 | Opens external links and forms |
+| `supabase_flutter` | ^2.17.2 | Stores contact and volunteer submissions |
 
 ### Dev Dependencies
 

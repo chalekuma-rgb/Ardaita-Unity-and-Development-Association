@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCA Proposed Membership Verification Form</title>
+  <style>
+    :root {
+      --blue: #3976a7;
+      --blue-dark: #326b9a;
+      --border: #c9c9c9;
+      --text: #333;
+      --muted: #666;
+      --red: #c62828;
+      --page: #fff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 16px 38px;
+      background: #f5f5f5;
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .form-shell {
+      width: 100%;
+      max-width: 680px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 0 32px 32px;
+      background: var(--page);
+      border-top: 3px solid #777;
+    }
+    header {
+      margin: 0 -32px 26px;
+      padding: 0 22px 12px;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      color: #4b789c;
+      font-size: clamp(19px, 3.8vw, 25px);
+      line-height: 1.35;
+      font-weight: 700;
+    }
+    h1 .subtitle { display: block; }
+    .field { margin: 0 0 20px; }
+    label.question {
+      display: block;
+      margin: 0 0 7px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+    .question .translation { font-weight: 700; }
+    input[type="text"], input[type="email"], input[type="tel"], input[type="number"], input[type="date"] {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: 36px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input.short { max-width: 220px; }
+    input:focus {
+      border-color: #6d9ec7;
+      box-shadow: 0 0 0 2px rgba(57,118,167,.12);
+    }
+    input.invalid, fieldset.invalid {
+      border: 2px solid var(--red) !important;
+      background: #fffafa;
+    }
+    .error {
+      display: block;
+      min-height: 0;
+      margin-top: 5px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .error:empty { display: none; }
+    fieldset {
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .choice {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin: 7px 0;
+      color: #555;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 400;
+      cursor: pointer;
+    }
+    .choice input {
+      flex: 0 0 auto;
+      width: 16px;
+      height: 16px;
+      margin: 1px 0 0;
+      accent-color: var(--blue);
+    }
+    .date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .date-row input { max-width: 220px; }
+    .date-icon { color: #777; font-size: 18px; }
+    .actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 28px;
+      margin-top: 76px;
+    }
+    button {
+      min-width: 160px;
+      min-height: 46px;
+      padding: 11px 20px;
+      border: 0;
+      border-radius: 2px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #saveDraft {
+      color: #245b86;
+      background: #d8eafa;
+    }
+    #submitButton {
+      color: #fff;
+      background: var(--blue-dark);
+    }
+    button:hover { filter: brightness(.96); }
+    button:disabled { opacity: .65; cursor: wait; }
+    #status {
+      display: none;
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    #status.success { display: block; color: #155724; background: #e7f4e8; border: 1px solid #b8dfbd; }
+    #status.failure { display: block; color: #842029; background: #f8d7da; border: 1px solid #f1bfc4; }
+    .required-note { margin: 18px 0 0; color: var(--muted); font-size: 12px; }
+    @media (max-width: 520px) {
+      body { padding: 0; background: #fff; }
+      .form-shell { padding: 0 20px 28px; border-top-width: 2px; }
+      header { margin-left: -20px; margin-right: -20px; }
+      .actions { gap: 12px; margin-top: 48px; }
+      button { flex: 1 1 140px; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="form-shell">
+    <header>
+      <h1>
+        ASCA የአባልነት እና የክፍያ መረጃ ማረጋገጫ
+        <span class="subtitle">(Proposed membership verification form)</span>
+      </h1>
+    </header>
+
+    <form id="membershipForm" novalidate>
+      <input type="hidden" name="_subject" value="ASCA Membership Verification Form Submission">
+      <input type="hidden" name="_template" value="table">
+
+      <div class="field">
+        <label class="question" for="fullName">Full Name <span class="translation">(ሙሉ ስም ከነ አባት ስም) Maqaa guutuu hanga akaakayyuutti</span></label>
+        <input id="fullName" name="Full Name" type="text" autocomplete="name" required minlength="2">
+        <small class="error" id="fullNameError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="address">Residence Address (የመኖሪያ ቤት አድራሻ) Magaalaa Keessa jiraattu?</label>
+        <input id="address" name="Residence Address" type="text" autocomplete="street-address" required>
+        <small class="error" id="addressError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="phone">Telephone number (ስልክ ቁጥር) Lakkoofsa bilbilaa</label>
+        <input class="short" id="phone" name="Telephone Number" type="tel" autocomplete="tel" required>
+        <small class="error" id="phoneError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="email">Email address (የኢሜል አድራሻ) Imeeli</label>
+        <input id="email" name="Email Address" type="email" autocomplete="email" required>
+        <small class="error" id="emailError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="registrationFee">Total registration fee paid? (የመመዝገቢያ ክፍያ እስካሁን ምን ያህል ከፍለዋል?) Kaffaltii miseensummaa hundeessitootaa meeqa kaffaltan?</label>
+        <input class="short" id="registrationFee" name="Total Registration Fee Paid" type="number" min="0" step="0.01" required>
+        <small class="error" id="registrationFeeError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="monthlyContribution">Total monthly contributions paid until today? (እስካሁን ድረስ በየወሩ የከፈሉት የመዋጮ ክፍያ ምን ያህል ነው?) Kaffaltii miseensummaa ji'a ji'aan hanga har'aatti meeqa kaffaltan?</label>
+        <input class="short" id="monthlyContribution" name="Total Monthly Contributions Paid" type="number" min="0" step="0.01" required>
+        <small class="error" id="monthlyContributionError"></small>
+      </div>
+
+      <div class="field">
+        <fieldset id="agreementGroup">
+          <legend class="question">Do you agree with the financial records communicated to you? (የእርስዎ የክፍያ መረጃ በትክክል ተገልጾልዎታል ብለው ያምናሉ?) Gabaasni isin kaffaltanii kan kanaa dura dhihate gidduu garaagarummaan jira?</legend>
+          <label class="choice"><input type="radio" name="Financial Records Agreement" value="Yes, the records are correct" required> <span>Yes, the records are correct (አዎ/ትክክል ነው) Gabaasni sun sirrii ture</span></label>
+          <label class="choice"><input type="radio" name="Financial Records Agreement" value="No, there is a discrepancy"> <span>No, there is a discrepancy (የተለያየ መረጃ ካለ) Gabaasni sun sirrii hin turre</span></label>
+          <label class="choice"><input type="radio" name="Financial Records Agreement" value="I am not sure"> <span>I am not sure (እርግጠኛ አይደለሁም) An hin yaadadhu</span></label>
+        </fieldset>
+        <small class="error" id="agreementError"></small>
+      </div>
+
+      <div class="field">
+        <label class="question" for="submissionDate">Thank you (እናመሰግናለን) Galatoomaa</label>
+        <div class="date-row">
+          <input id="submissionDate" name="Date" type="date" required>
+          <span class="date-icon" aria-hidden="true">⟳</span>
+        </div>
+        <small class="error" id="dateError"></small>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="saveDraft">✎ Save Draft</button>
+        <button type="submit" id="submitButton">✔ Submit</button>
+      </div>
+      <p class="required-note">All fields are required. Please review your information before submitting.</p>
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('membershipForm');
+    const statusBox = document.getElementById('status');
+    const submitButton = document.getElementById('submitButton');
+    const saveDraftButton = document.getElementById('saveDraft');
+    const draftKey = 'ascaMembershipVerificationDraftV1';
+
+    const fields = [
+      { id: 'fullName', error: 'fullNameError', message: 'Please enter your full name.' },
+      { id: 'address', error: 'addressError', message: 'Please enter your residence address.' },
+      { id: 'phone', error: 'phoneError', message: 'Please enter your telephone number.' },
+      { id: 'email', error: 'emailError', message: 'Please enter a valid email address.' },
+      { id: 'registrationFee', error: 'registrationFeeError', message: 'Please enter the total registration fee paid (enter 0 if none).' },
+      { id: 'monthlyContribution', error: 'monthlyContributionError', message: 'Please enter the total monthly contributions paid (enter 0 if none).' },
+      { id: 'submissionDate', error: 'dateError', message: 'Please select a date.' }
+    ];
+
+    function setFieldState(input, errorElement, message) {
+      const valid = input.checkValidity() && input.value.trim() !== '';
+      input.classList.toggle('invalid', !valid);
+      input.setAttribute('aria-invalid', String(!valid));
+      errorElement.textContent = valid ? '' : message;
+      return valid;
+    }
+
+    function validateForm() {
+      let valid = true;
+      fields.forEach(item => {
+        const input = document.getElementById(item.id);
+        if (!setFieldState(input, document.getElementById(item.error), item.message)) valid = false;
+      });
+
+      const selected = form.querySelector('input[name="Financial Records Agreement"]:checked');
+      const group = document.getElementById('agreementGroup');
+      const agreementError = document.getElementById('agreementError');
+      group.classList.toggle('invalid', !selected);
+      agreementError.textContent = selected ? '' : 'Please select one response.';
+      if (!selected) valid = false;
+
+      return valid;
+    }
+
+    fields.forEach(item => {
+      const input = document.getElementById(item.id);
+      input.addEventListener('input', () => {
+        setFieldState(input, document.getElementById(item.error), item.message);
+        statusBox.className = '';
+        statusBox.textContent = '';
+      });
+      input.addEventListener('blur', () => {
+        if (input.value.trim() !== '') setFieldState(input, document.getElementById(item.error), item.message);
+      });
+    });
+
+    form.querySelectorAll('input[name="Financial Records Agreement"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        document.getElementById('agreementGroup').classList.remove('invalid');
+        document.getElementById('agreementError').textContent = '';
+      });
+    });
+
+    saveDraftButton.addEventListener('click', () => {
+      const data = {};
+      new FormData(form).forEach((value, key) => {
+        if (key !== '_subject' && key !== '_template') data[key] = value;
+      });
+      localStorage.setItem(draftKey, JSON.stringify(data));
+      statusBox.className = 'success';
+      statusBox.textContent = 'Draft saved on this device. You can return to this page later using the same browser.';
+    });
+
+    // Restore a previously saved draft on this device.
+    try {
+      const saved = JSON.parse(localStorage.getItem(draftKey) || 'null');
+      if (saved) {
+        fields.forEach(item => {
+          const input = document.getElementById(item.id);
+          const key = input.name;
+          if (saved[key] !== undefined) input.value = saved[key];
+        });
+        const choice = form.querySelector(`input[name="Financial Records Agreement"][value="${CSS.escape(saved['Financial Records Agreement'] || '')}"]`);
+        if (choice) choice.checked = true;
+      }
+    } catch (_) {
+      // Ignore an unreadable local draft.
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      statusBox.className = '';
+      statusBox.textContent = '';
+
+      if (!validateForm()) {
+        statusBox.className = 'failure';
+        statusBox.textContent = 'Please complete all required fields highlighted in red.';
+        form.querySelector('.invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      submitButton.disabled = true;
+      submitButton.textContent = 'Submitting...';
+
+      try {
+        const response = await fetch('https://formsubmit.co/ajax/hiliyomi2012@gmail.com', {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { 'Accept': 'application/json' }
+        });
+        const result = await response.json();
+        if (!response.ok || result.success !== 'true') {
+          throw new Error(result.message || 'The email service did not confirm the submission.');
+        }
+
+        localStorage.removeItem(draftKey);
+        statusBox.className = 'success';
+        statusBox.textContent = 'Thank you. Your membership verification form has been submitted successfully.';
+        form.reset();
+      } catch (error) {
+        statusBox.className = 'failure';
+        statusBox.textContent = 'Submission could not be confirmed. Please check your internet connection and try again. If this is the first submission, complete the FormSubmit email activation for hiliyomi2012@gmail.com.';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = '✔ Submit';
+      }
+    });
+  </script>
+</body>
+</html>

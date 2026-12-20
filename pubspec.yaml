@@ -35,6 +35,7 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
   url_launcher: ^6.3.1
+  supabase_flutter: ^2.17.2
 
 dev_dependencies:
   flutter_test:
@@ -79,10 +80,8 @@ flutter:
     - assets/Team Assela.jpg
     - assets/Team Hawasa.jpg
     - assets/The Chair and his Vice.jpg
-    - assets/Ardaita_Amharic.pdf
-    - "assets/Ardaayita _ Afaan_Oromo.docx"
     - "assets/Ardaita_English Vesrion.docx"
-    - "assets/Members_Mapping_ and_Registration_Form_04Feb26.xlsx"
+    - assets/Members_Mapping_%20and_Registration_Form_04Feb26.xlsx
     - assets/Home_page.jpg
     - assets/2.docx
     - assets/3.docx
